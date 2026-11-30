@@ -14,7 +14,7 @@ Sold to seatback IFE manufacturers (e.g. Panasonic Avionics) as a module on thei
 
 ## Problem
 
-Airplane cabin operations are inefficient and lead to unnecesary cabin movement during flight times. We can use a simple mobile application that connects to the on screen tablets to help with bathroom queues, assistance, better flight info, and snack services so that cabin operations are smoother.
+Airplane cabin operations are inefficient and lead to unnecesary cabin movement during flight times. We can use a simple mobile application that connects to the on screen tablets to help with bathroom queues, assistance, better flight info, and snack services so that cabin operations are smoother. This includes deplaning, where passengers with tight connections get stuck behind everyone else (feedback from multiple passengers on a flight with tight connections).
 
 ## Core User Story
 
@@ -31,10 +31,13 @@ As a passenger on the flight I can click on the bathroom section to reserve a pl
 7. Passengers can click assistance and select what type of assistance they want along with the request
 8. Flight attendants can see the requests and manage them accordingly
 9. Passengers can see flight information such as expected turbulence and destination airport information
+10. Passengers can enter their connecting flight, see its status, and tell crew if the connection is tight. Crew can see a list of tight connections
+11. Flight attendants can see a cabin map with active seats and seats that have open requests (restroom, assistance, snacks, connections) highlighted
+12. Deplaning: after landing, passengers see when their row can leave, with tight connections first. Crew release rows with minimal effort
 
 ## Out of Scope
 
-1. Connecting with ground services or stuff like booking hotels or cars from airplane
+1. Connecting with ground services or stuff like booking hotels or cars from airplane (checking a connecting flight's status is allowed; rebooking is not)
 2. communication between different passengers
 3. displaying info about people in front of passenger or displaying other people's preference
 4. connecting to cockpit for readings on turbulence or altitude, etc

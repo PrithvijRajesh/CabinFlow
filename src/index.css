@@ -365,7 +365,7 @@ button:disabled { cursor: default; }
 .tile-bathroom .tile-foot { color: var(--on-sky); }
 
 /* Crew console home: one live, tappable card per module */
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
 .stat { display: flex; flex-direction: column; gap: 8px; padding: 22px 24px; text-align: left; background: var(--paper); border: 1px solid var(--line); border-radius: 16px; transition: border-color 0.15s, background 0.15s; }
 .stat:hover { border-color: var(--accent); background: var(--paper-2); }
 .stat-name { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 1.05rem; }
@@ -594,6 +594,15 @@ button:disabled { cursor: default; }
 .ride-light { color: var(--caution); }
 .ride-bumpy { color: var(--danger); }
 .ride-calm { margin: 18px 0 0; border-left: 4px solid var(--ok); }
+
+/* Connection card (Flight Info) */
+.conn-lede { margin: 0; color: var(--ink-2); }
+.conn-route { margin: 0 0 18px; font-family: var(--mono); font-size: 1.6rem; font-weight: 500; }
+.conn-city { font-family: var(--sans); font-size: 1rem; color: var(--ink-2); }
+.conn-tight { color: var(--caution); }
+.conn-notice { margin: 18px 0 0; }
+.conn-notice .btn { flex: none; }
+.conn-actions { display: flex; gap: 4px; margin-top: 8px; margin-left: -10px; }
 
 /* ---------- Crew sign-in + flight setup ---------- */
 .signin { display: flex; flex-direction: column; gap: 14px; }

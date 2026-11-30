@@ -16,9 +16,7 @@ dist-ssr
 .DS_Store
 
 # Not app code: research and course material stay local
-research/
-Product Proposal.pdf
-Design*Foundations*.pdf
+pitch/
 
 # Supabase CLI local state
 supabase/.temp/

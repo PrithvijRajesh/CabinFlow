@@ -151,3 +151,9 @@
 ## Demo prep
 
 - **2026-11-03** — README added. Design slides (Design Foundations for AI Builders) applied: DESIGN.md written (people, vibe, tokens, semantic colors, 60-30-10, contrast, type, components, dos/don'ts, what makes it unique); CLAUDE.md rule 10 points the agent at it. All hardcoded colors in `index.css` replaced by tokens (`--on-sky`, `--caution` added; tints via `color-mix`). Every text/background pair checked at WCAG AA.
+
+## Final presentation features (target ~12/1)
+
+- **2026-11-17** — Scope set: PRD Features 10 (Connections), 11 (Cabin map), 12 (Deplaning) added from multiple passengers on a tight-connection flight. CLAUDE.md focus updated.
+- **2026-11-17** — Feature 10 built (awaiting test + approval): passenger "Your connection" card on Flight Info (status, departs, gate, time to connect, Tell the crew / Stop sharing), crew Connections screen + Home card (tightest first). Migration 0019 (`connections`, crew-only read). `flight-lookup` now returns gates/terminals and picks the departure nearest our landing.
+- **2026-11-29** — Feature 10 finished: if the flight lookup fails after a reload, a shared connection falls back to the saved row (crew's copy) instead of showing an empty form. Committed and pushed. Before demo: run migration 0019 and redeploy `flight-lookup`.

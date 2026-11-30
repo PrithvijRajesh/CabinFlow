@@ -28,4 +28,9 @@ export interface FlightInfo {
   arrivalTime: string // local HH:MM at destination
   departureUtc: string | null
   arrivalUtc: string | null
+  // Optional: older saved flights don't have them, and gates are often unknown until close to departure.
+  departureGate?: string | null
+  departureTerminal?: string | null
+  arrivalGate?: string | null
+  arrivalTerminal?: string | null
 }

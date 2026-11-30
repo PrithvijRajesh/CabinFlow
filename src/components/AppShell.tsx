@@ -11,6 +11,7 @@ import Snacks from '../screens/Snacks'
 import Assistance from '../screens/Assistance'
 import CrewRequests from '../screens/CrewRequests'
 import FlightInfo from '../screens/FlightInfo'
+import CrewConnections from '../screens/CrewConnections'
 import { useFlight } from '../context/useFlight'
 import { useRestroomQueue, type RestroomQueue } from '../hooks/useRestroomQueue'
 import { useCart } from '../hooks/useCart'
@@ -18,6 +19,8 @@ import { useSnackPick, type SnackPickState } from '../hooks/useSnackPick'
 import { useCrewPicks } from '../hooks/useCrewPicks'
 import { useAssistance, type Assistance as AssistanceState } from '../hooks/useAssistance'
 import { useCrewAssistance, type CrewAssistance } from '../hooks/useCrewAssistance'
+import { useConnection, type Connection } from '../hooks/useConnection'
+import { useCrewConnections } from '../hooks/useCrewConnections'
 import { UndoContext, useUndoQueue, type UndoValue } from '../context/useUndo'
 import UndoToast from './UndoToast'
 import FlightStrip from './FlightStrip'
@@ -33,7 +36,7 @@ export default function AppShell({ session, onSignOut }: Props) {
   const [active, setActive] = useState('home')
   const features = FEATURES[session.role]
   const current = features.find((f) => f.id === active)
-  const { flightId, phase } = useFlight()
+  const { flight, flightId, phase, isDemo } = useFlight()
   const seat = session.role === 'passenger' ? session.seat : null
   const undo = useUndoQueue()
   // Screens see pending undoable actions as already done.
@@ -43,6 +46,8 @@ export default function AppShell({ session, onSignOut }: Props) {
   const orders = useCrewPicks(flightId, session.role === 'crew')
   const assist = assistView(useAssistance(flightId, seat), undo)
   const crewAssist = crewAssistView(useCrewAssistance(flightId, session.role === 'crew'), undo)
+  const connection = connectionView(useConnection(flight, flightId, seat, isDemo), undo)
+  const connections = useCrewConnections(flightId, flight.arrivalUtc, session.role === 'crew')
   const [confirmExit, setConfirmExit] = useState(false)
   // Phase notices on crew screens jump straight to the phase control.
   const changePhase = () => {
@@ -161,17 +166,19 @@ export default function AppShell({ session, onSignOut }: Props) {
             ) : session.role === 'passenger' && active === 'assistance' ? (
               <Assistance assist={assist} />
             ) : session.role === 'passenger' && active === 'flight' ? (
-              <FlightInfo onOpen={go} />
+              <FlightInfo connection={connection} onOpen={go} />
             ) : session.role === 'crew' && active === 'bathroom' ? (
               <CrewRestroom onChangePhase={changePhase} />
             ) : session.role === 'crew' && active === 'snacks' ? (
               <CrewCart cart={cart} orders={orders} />
             ) : session.role === 'crew' && active === 'assistance' ? (
               <CrewRequests assist={crewAssist} onChangePhase={changePhase} />
+            ) : session.role === 'crew' && active === 'connections' ? (
+              <CrewConnections connections={connections} />
             ) : current ? (
               <ComingSoon feature={current} role={session.role} />
             ) : (
-              <Home session={session} features={features} restroom={restroom} cart={cart} picks={picks} orders={orders} assist={assist} crewAssist={crewAssist} onOpen={go} />
+              <Home session={session} features={features} restroom={restroom} cart={cart} picks={picks} orders={orders} assist={assist} crewAssist={crewAssist} connection={connection} connections={connections} onOpen={go} />
             )}
           </main>
           <UndoToast />
@@ -197,6 +204,10 @@ function picksView(p: SnackPickState, undo: UndoValue): SnackPickState {
 function assistView(a: AssistanceState, undo: UndoValue): AssistanceState {
   const requests = a.requests.map((r) => (undo.isPending(`req:${r.id}`) ? { ...r, status: 'cancelled' as const } : r))
   return { ...a, requests, active: requests.filter((r) => r.status === 'open' || r.status === 'ack') }
+}
+
+function connectionView(c: Connection, undo: UndoValue): Connection {
+  return undo.isPending('conn:unshare') ? { ...c, shared: false } : c
 }
 
 function crewAssistView(a: CrewAssistance, undo: UndoValue): CrewAssistance {

@@ -632,3 +632,15 @@
   - Destination temperature shows °F first on US locales (°C first elsewhere).
 - **How it's implemented.** Copy in `FlightInfo.tsx` and `Home.tsx`. `FlightInfo` now takes `onOpen` from `AppShell` (the same `go()` the banners use). `FAHRENHEIT_FIRST` checks the device locale's region with `Intl.Locale(...).maximize()`.
 - **Why it matters.** Progress is worked out from the schedule, so during a hold "10 min to go" was wrong and made the whole screen look unreliable; calling it an estimate keeps trust. The restroom link turns advice into one tap at the best moment to go, and US passengers no longer have to convert °C in their heads.
+
+## Feature 10: Connections
+
+- **What it does.**
+  - **Passenger:** a "Your connection" card on Flight Info. Enter the next flight number and see its status, departure time (on the destination's clock), gate, and how long there is between landing and departure. Under 75 min is "tight", under 45 "very tight". When it's tight, the amber **Tell the crew** button is the main action; otherwise it's a quieter outline button. Shared connections show "Crew know" with **Stop sharing** (5s Undo). It warns if the flight leaves from a different airport than where we land, or shows as canceled. The Flight Info tile on Home shows "Connection CF 1190 · 50 min to connect · crew know".
+  - **Crew:** a Connections screen (tight list on the left, comfortable on the right) and a Home card with the tight count. Very tight or missed rows get the urgent edge.
+- **How it's implemented.**
+  - `flight-lookup` Edge Function now returns `departureGate/Terminal` and `arrivalGate/Terminal`, and accepts `near` (our landing time) so it picks the right day's departure. Cache key includes the hour when `near` is used.
+  - Migration 0019: `connections` table, one row per seat per flight, **only while shared**. RLS lets only signed-in crew (`is_crew()`) read it, which is stricter than earlier tables. Passengers write through `connection_share` / `connection_unshare` and read their own row through `connection_mine`.
+  - `useConnection` (passenger) keeps the looked-up flight in memory, re-checks every 15 min and re-shares if the time, gate or status changed. `useCrewConnections` (crew) is realtime and recomputes minutes from our *current* arrival estimate, so a delay moves people into "tight" without anyone re-entering anything.
+  - Demo: on the demo flight, `CF 1190` returns a fake DFW → ORD connection leaving 50 min after landing, so the tight path works on stage.
+- **Why it matters.** Several passengers on a flight with tight connections said the process felt inefficient: crew didn't know who was at risk, and everyone deplaned at the same pace. Crew can now see who is tight, how tight, and their gate, before landing. It's opt-in and only shown to crew, which keeps the "store preferences, not people" rule. A real install would pull connections from airline booking data; self-reporting is the demo stand-in. This list feeds the cabin map (Feature 11) and deplaning priority (Feature 12).

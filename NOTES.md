@@ -18,6 +18,8 @@ Short orientation for the next session. Details live in `prd.md`, `WorkLog.md` a
 - **Passenger banners live in `AppShell`:** your restroom turn, crew on the way, cart open, picked item ran out. Each clears via `go(id)` when its screen is opened or left.
 - **Snack picks autosave** (0.7s debounce in `Snacks.tsx`, flushed on unmount). `Undoable.onUndo` restores screen state on Undo.
 - **Times:** use `departClock` / `arriveClock` / `destinationNow` / `timeDifference` from `src/data/flight.ts`, never the raw `departureTime` / `arrivalTime` strings.
+- **Final presentation (~12/1):** adding PRD Features 10–12 (Connections, Cabin map, Deplaning). Evidence: multiple passengers on a tight-connection flight found connections/deplaning inefficient.
+- **Connections (Feature 10, done 11/29):** passenger card in `components/ConnectionCard.tsx` on Flight Info; crew screen `CrewConnections.tsx`. Row exists only while shared; **crew-only read via RLS `is_crew()`** (migration 0019). Tight < 75 min, very tight < 45 (`services/connections.ts`). Demo connection `CF 1190` on the demo flight. `flight-lookup` returns gates and takes `near`. Shared rows restore from the DB if lookup fails (`fromShared`). **Check before demo:** migration 0019 run + `flight-lookup` redeployed.
 - **Crew UX principle:** crew screens should be glance-and-fix, not babysat. Automate the routine; crew act only on exceptions.
 
 ## Key decisions

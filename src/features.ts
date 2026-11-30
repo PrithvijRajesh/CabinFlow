@@ -30,12 +30,13 @@ export const FEATURES: Record<Role, Feature[]> = {
       phases: ['inflight', 'landed'],
       offReason: { boarding: 'Requests open after takeoff. During boarding, ask any crew member in the aisle.' },
     },
-    { id: 'flight', label: 'Flight Info', icon: 'compass', description: 'Turbulence outlook and your arrival airport.' },
+    { id: 'flight', label: 'Flight Info', icon: 'compass', description: 'Turbulence, your arrival airport and your connection.' },
   ],
   crew: [
     { id: 'bathroom', label: 'Restroom Queue', icon: 'restroom', description: 'Live queue per lavatory. Confirm whose turn it is.' },
     { id: 'snacks', label: 'Cart & Orders', icon: 'cart', description: 'Load cart items and see what passengers picked.' },
     { id: 'assistance', label: 'Requests', icon: 'bell', description: 'Incoming passenger requests by row.' },
+    { id: 'connections', label: 'Connections', icon: 'transfer', description: 'Passengers with tight connections, tightest first.' },
   ],
 }
 

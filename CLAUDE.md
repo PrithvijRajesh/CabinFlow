@@ -32,11 +32,11 @@ A application that connects to seat back screens to help improve airline operati
 
 ## Current Focus
 
-MVP demo polish. Going feature by feature through the eyes of a first-time passenger, fixing pitfalls one at a time. Commit and push once per feature pass (all fixes for that feature together).
+Final presentation around 12/1 (2 weeks from 11/17). Adding PRD Features 10–12, one at a time. Commit and push once per feature. Feature freeze for the last ~4 days (demo script, slides, rehearsal only).
 
-- Done: Assistance pass (committed 7c6c028).
-- Done: Restroom pass (two-phase turn, undo on I'm back, honest pause, look-away copy, discreet banner).
-- Done: Snacks & Drinks pass (autosave, served state, free/no-need-to-ask, No thanks, allergen tags, cart-open/ran-out banners).
-- Done: Flight Info pass (reassuring turbulence, leg timing, clear times + time difference, estimates, restroom link, °F first).
-- Done: DESIGN.md written from the design-foundations session; all colors moved to tokens; contrast checked (all AA).
-- Now: MVP demo on 11/3. Live on Vercel. Demo script is in research/demo-script.md (local only, gitignored).
+- Done: MVP demo polish passes (Assistance, Restroom, Snacks, Flight Info, DESIGN.md). MVP demo given 11/3. Live on Vercel.
+- Customer evidence: multiple passengers on a flight with tight connections said deplaning and connections felt inefficient.
+- Now: Feature 10, Connections (passenger card on Flight Info + crew tight-connections list).
+- Next: Feature 11, Cabin map (crew). Build it so deplaning can reuse it.
+- Then: Feature 12, Deplaning. Cut line: if behind, skip the full cabin map and use a simple row strip.
+- Demo script: pitch/research/demo-script.md (local only, gitignored).

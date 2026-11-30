@@ -1,5 +1,7 @@
 import FlightStrip from '../components/FlightStrip'
 import ErrorNotice from '../components/ErrorNotice'
+import ConnectionCard from '../components/ConnectionCard'
+import type { Connection } from '../hooks/useConnection'
 import { useFlight } from '../context/useFlight'
 import { arriveClock, departClock, destinationNow, statusLabel, timeDifference } from '../data/flight'
 import { useFlightWeather } from '../hooks/useFlightWeather'
@@ -41,7 +43,7 @@ function legTimes(depUtc?: string | null, arrUtc?: string | null) {
 }
 
 // `onOpen` jumps to another passenger screen (the restroom line).
-export default function FlightInfo({ onOpen }: { onOpen: (id: string) => void }) {
+export default function FlightInfo({ connection, onOpen }: { connection: Connection; onOpen: (id: string) => void }) {
   const { flight, progress, remaining, isDemo, phase } = useFlight()
   const { weather, loading, error, missingCodes, retry } = useFlightWeather(flight)
   const status = statusLabel(flight.status)
@@ -81,7 +83,7 @@ export default function FlightInfo({ onOpen }: { onOpen: (id: string) => void })
           <dl className="pass-fields info-fields">
             <div><dt>Status</dt><dd className={`status status-${status.tone}`}>{status.label}</dd></div>
             <div><dt>{progress > 0 ? 'Departed' : 'Departs'}</dt><dd>{departs || '—'} <span className="tz">{flight.origin.code} time</span></dd></div>
-            <div><dt>Arrives</dt><dd>{arrives || '—'} <span className="tz">{flight.destination.code} time</span></dd></div>
+            <div><dt>Arrives</dt><dd>{arrives || '—'} <span className="tz">{flight.destination.code} time{flight.arrivalGate && ` · gate ${flight.arrivalGate}`}</span></dd></div>
             <div><dt>Time left</dt><dd>{remaining || '—'} {remaining && remaining !== 'Landed' && <span className="tz">estimated</span>}</dd></div>
           </dl>
           <p className="info-meta">Times come from the schedule and can shift with delays or air traffic. The crew will announce changes.</p>
@@ -114,6 +116,8 @@ export default function FlightInfo({ onOpen }: { onOpen: (id: string) => void })
             <p className="info-meta">{loading ? 'Loading weather…' : `Scheduled arrival ${arrives || '—'} local time`}</p>
           )}
         </div>
+
+        <ConnectionCard conn={connection} />
 
         <div className="info-card info-wide">
           <div className="ride-head">

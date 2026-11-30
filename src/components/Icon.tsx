@@ -1,6 +1,6 @@
 export type IconName =
   | 'restroom' | 'cup' | 'bell' | 'plane' | 'seat' | 'badge'
-  | 'home' | 'cart' | 'arrow' | 'back' | 'exit' | 'delete' | 'compass' | 'alert' | 'check' | 'trash'
+  | 'home' | 'cart' | 'arrow' | 'back' | 'exit' | 'delete' | 'compass' | 'alert' | 'check' | 'trash' | 'transfer'
 
 // Hand-drawn 24px line icons. Stroke follows currentColor.
 const PATHS: Record<IconName, string> = {
@@ -19,6 +19,7 @@ const PATHS: Record<IconName, string> = {
   compass: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z',
   alert: 'M12 3.5 2.5 20h19zM12 10v4.5M12 17.5v.01',
   check: 'M5 12.5l4.5 4.5L19 7',
+  transfer: 'M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4',
   trash: 'M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5',
 }
 

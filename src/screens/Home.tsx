@@ -11,6 +11,9 @@ import type { CrewPicks } from '../hooks/useCrewPicks'
 import type { Assistance } from '../hooks/useAssistance'
 import type { CrewAssistance } from '../hooks/useCrewAssistance'
 import { passengerLabel } from '../services/assistance'
+import type { Connection } from '../hooks/useConnection'
+import type { CrewConnections } from '../hooks/useCrewConnections'
+import { connectTime } from '../services/connections'
 import { arriveClock } from '../data/flight'
 
 interface Props {
@@ -22,6 +25,8 @@ interface Props {
   orders: CrewPicks
   assist: Assistance
   crewAssist: CrewAssistance
+  connection: Connection
+  connections: CrewConnections
   onOpen: (id: string) => void
 }
 
@@ -30,10 +35,10 @@ function greeting() {
   return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
 }
 
-export default function Home({ session, features, restroom, cart, picks, orders, assist, crewAssist, onOpen }: Props) {
+export default function Home({ session, features, restroom, cart, picks, orders, assist, crewAssist, connection, connections, onOpen }: Props) {
   return session.role === 'crew'
-    ? <CrewHome features={features} restroom={restroom} cart={cart} orders={orders} requests={crewAssist} onOpen={onOpen} />
-    : <PassengerHome seat={session.seat} features={features} restroom={restroom} snacks={snackStatus(cart, picks)} help={assistStatus(assist)} onOpen={onOpen} />
+    ? <CrewHome features={features} restroom={restroom} cart={cart} orders={orders} requests={crewAssist} connections={connections} onOpen={onOpen} />
+    : <PassengerHome seat={session.seat} features={features} restroom={restroom} snacks={snackStatus(cart, picks)} help={assistStatus(assist)} trip={connectionStatus(connection)} onOpen={onOpen} />
 }
 
 // Live one-line status for the restroom tile.
@@ -57,6 +62,13 @@ function snackStatus(cart: Cart, picks: SnackPickState) {
   return text ?? 'Pick before the cart comes'
 }
 
+// Live one-line status for the flight tile, once a connection is added.
+function connectionStatus(c: Connection) {
+  if (!c.info || c.wrongAirport) return null
+  const time = c.minutes === null ? '' : c.minutes <= 0 ? ' · check with crew' : ` · ${connectTime(c.minutes)} to connect`
+  return `Connection ${c.info.flightNumber}${time}${c.shared ? ' · crew know' : ''}`
+}
+
 // Live one-line status for the assistance tile.
 function assistStatus(a: Assistance) {
   if (!a.ready || a.error || a.active.length === 0) return null
@@ -69,7 +81,7 @@ function assistStatus(a: Assistance) {
   return `${label}: ${r.status === 'ack' ? 'crew on the way' : r.seen_at ? 'seen by crew' : 'sent'}`
 }
 
-function PassengerHome({ seat, features, restroom, snacks, help, onOpen }: { seat: string; features: Feature[]; restroom: RestroomQueue; snacks: string | null; help: string | null; onOpen: (id: string) => void }) {
+function PassengerHome({ seat, features, restroom, snacks, help, trip, onOpen }: { seat: string; features: Feature[]; restroom: RestroomQueue; snacks: string | null; help: string | null; trip: string | null; onOpen: (id: string) => void }) {
   const live = restroomStatus(restroom)
   const { flight, remaining, phase } = useFlight()
 
@@ -101,6 +113,7 @@ function PassengerHome({ seat, features, restroom, snacks, help, onOpen }: { sea
                 {f.id === 'bathroom' && live && <span className="tile-live"><span className="led" /> {live}</span>}
                 {f.id === 'snacks' && snacks && <span className="tile-live"><span className="led" /> {snacks}</span>}
                 {f.id === 'assistance' && help && <span className="tile-live"><span className="led" /> {help}</span>}
+                {f.id === 'flight' && trip && <span className="tile-live"><span className="led" /> {trip}</span>}
               </>
             )}
             <span className="tile-foot">Open <Icon name="arrow" size={16} /></span>
@@ -115,7 +128,7 @@ function PassengerHome({ seat, features, restroom, snacks, help, onOpen }: { sea
 }
 
 // One live card per crew module: the number that matters, what it means, tap to open.
-function crewStatus(id: string, restroom: RestroomQueue, cart: Cart, orders: CrewPicks, requests: CrewAssistance) {
+function crewStatus(id: string, restroom: RestroomQueue, cart: Cart, orders: CrewPicks, requests: CrewAssistance, connections: CrewConnections) {
   if (id === 'bathroom') {
     if (!restroom.ready || restroom.error) return null
     return { value: restroom.waitingCount, label: restroom.paused ? 'waiting · line paused' : 'waiting', tone: restroom.paused ? 'warn' : '' }
@@ -131,10 +144,16 @@ function crewStatus(id: string, restroom: RestroomQueue, cart: Cart, orders: Cre
     const urgent = requests.urgentOpen.length
     return { value: requests.open.length + requests.onTheWay.length, label: urgent ? `open · ${urgent} urgent` : 'open requests', tone: urgent ? 'urgent' : '' }
   }
+  if (id === 'connections') {
+    if (!connections.ready || connections.error) return null
+    const very = connections.veryTight.length
+    const label = very ? `tight · ${very} very tight` : connections.all.length ? `tight of ${connections.all.length} shared` : 'tight connections'
+    return { value: connections.tight.length, label, tone: very ? 'warn' : '' }
+  }
   return null
 }
 
-function CrewHome({ features, restroom, cart, orders, requests, onOpen }: { features: Feature[]; restroom: RestroomQueue; cart: Cart; orders: CrewPicks; requests: CrewAssistance; onOpen: (id: string) => void }) {
+function CrewHome({ features, restroom, cart, orders, requests, connections, onOpen }: { features: Feature[]; restroom: RestroomQueue; cart: Cart; orders: CrewPicks; requests: CrewAssistance; connections: CrewConnections; onOpen: (id: string) => void }) {
   const { flight, remaining } = useFlight()
 
   return (
@@ -149,7 +168,7 @@ function CrewHome({ features, restroom, cart, orders, requests, onOpen }: { feat
 
       <div className="stats">
         {features.map((f) => {
-          const s = crewStatus(f.id, restroom, cart, orders, requests)
+          const s = crewStatus(f.id, restroom, cart, orders, requests, connections)
           return (
             <button key={f.id} className={`stat${s?.tone ? ` stat-${s.tone}` : ''}`} onClick={() => onOpen(f.id)}>
               <span className="stat-name"><Icon name={f.icon} size={20} /> {f.label}</span>

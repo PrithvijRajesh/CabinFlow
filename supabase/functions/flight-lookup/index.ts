@@ -23,6 +23,8 @@ interface Movement {
     iata?: string; icao?: string; name?: string; municipalityName?: string; shortName?: string
     timeZone?: string; location?: { lat?: number; lon?: number }
   }
+  gate?: string
+  terminal?: string
   scheduledTime?: { local?: string; utc?: string }
   revisedTime?: { local?: string; utc?: string }
   predictedTime?: { local?: string; utc?: string }
@@ -66,6 +68,10 @@ function normalize(f: AdbFlight) {
     arrivalTime: hhmm(best(f.arrival)?.local),
     departureUtc: toIso(best(f.departure)?.utc),
     arrivalUtc: toIso(best(f.arrival)?.utc),
+    departureGate: f.departure?.gate ?? null,
+    departureTerminal: f.departure?.terminal ?? null,
+    arrivalGate: f.arrival?.gate ?? null,
+    arrivalTerminal: f.arrival?.terminal ?? null,
   }
 }
 
@@ -93,9 +99,9 @@ async function fetchFromAeroDataBox(number: string): Promise<AdbFlight[] | null>
 }
 
 // Of the flights returned (e.g. yesterday's and today's), pick the one
-// closest to now.
-function pickClosest(flights: AdbFlight[]) {
-  const now = Date.now()
+// departing closest to `at` (now, or our landing time for a connection).
+function pickClosest(flights: AdbFlight[], at: number) {
+  const now = at
   const dist = (f: AdbFlight) => {
     const t = toIso(best(f.departure)?.utc)
     return t ? Math.abs(new Date(t).getTime() - now) : Infinity
@@ -107,13 +113,18 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
 
   try {
-    const { number: raw } = await req.json().catch(() => ({ number: '' }))
+    const { number: raw, near } = await req.json().catch(() => ({ number: '' }))
     const number = String(raw ?? '').toUpperCase().replace(/\s+/g, '')
     if (!NUMBER_PATTERN.test(number)) return json({ error: 'Enter a flight number like UA 1234.' }, 400)
+    // Connections pass `near` (our landing time) so tomorrow's departure isn't
+    // confused with today's. Cached per day, since it can be a different instance.
+    const nearMs = near ? new Date(String(near)).getTime() : NaN
+    const at = Number.isFinite(nearMs) ? nearMs : Date.now()
+    const key = Number.isFinite(nearMs) ? `${number}@${new Date(nearMs).toISOString().slice(0, 13)}` : number
 
     const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
 
-    const { data: cached } = await db.from('flight_cache').select('data, fetched_at').eq('flight_number', number).maybeSingle()
+    const { data: cached } = await db.from('flight_cache').select('data, fetched_at').eq('flight_number', key).maybeSingle()
     if (cached && Date.now() - new Date(cached.fetched_at).getTime() < CACHE_MINUTES * 60_000) {
       return json(cached.data)
     }
@@ -121,8 +132,8 @@ Deno.serve(async (req) => {
     const flights = await fetchFromAeroDataBox(number)
     if (!flights || flights.length === 0) return json({ error: `No flight found for ${number}.` }, 404)
 
-    const flight = normalize(pickClosest(flights))
-    await db.from('flight_cache').upsert({ flight_number: number, data: flight, fetched_at: new Date().toISOString() })
+    const flight = normalize(pickClosest(flights, at))
+    await db.from('flight_cache').upsert({ flight_number: key, data: flight, fetched_at: new Date().toISOString() })
     return json(flight)
   } catch (e) {
     return json({ error: e instanceof Error ? e.message : 'Lookup failed.' }, 502)
