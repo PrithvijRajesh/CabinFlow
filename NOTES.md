@@ -20,6 +20,7 @@ Short orientation for the next session. Details live in `prd.md`, `WorkLog.md` a
 - **Times:** use `departClock` / `arriveClock` / `destinationNow` / `timeDifference` from `src/data/flight.ts`, never the raw `departureTime` / `arrivalTime` strings.
 - **Final presentation (~12/1):** adding PRD Features 10–12 (Connections, Cabin map, Deplaning). Evidence: multiple passengers on a tight-connection flight found connections/deplaning inefficient.
 - **Connections (Feature 10, done 11/29):** passenger card in `components/ConnectionCard.tsx` on Flight Info; crew screen `CrewConnections.tsx`. Row exists only while shared; **crew-only read via RLS `is_crew()`** (migration 0019). Tight < 75 min, very tight < 45 (`services/connections.ts`). Demo connection `CF 1190` on the demo flight. `flight-lookup` returns gates and takes `near`. Shared rows restore from the DB if lookup fails (`fromShared`). **Check before demo:** migration 0019 run + `flight-lookup` redeployed.
+- **Pitch (11/29):** new deck is a Slides artifact (https://claude.ai/artifact/8FFb1JhkigKg8xHPvWPjvZ), built from the old pptx's content with real app screenshots. Script template: `pitch/script.md`. Old talking points: `pitch/pitch-script.md`. **Solo:** the user is the only team member and the only presenter (no co-founder in deck or script).
 - **Crew UX principle:** crew screens should be glance-and-fix, not babysat. Automate the routine; crew act only on exceptions.
 
 ## Key decisions

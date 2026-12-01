@@ -152,6 +152,8 @@
 
 - **2026-11-03** — README added. Design slides (Design Foundations for AI Builders) applied: DESIGN.md written (people, vibe, tokens, semantic colors, 60-30-10, contrast, type, components, dos/don'ts, what makes it unique); CLAUDE.md rule 10 points the agent at it. All hardcoded colors in `index.css` replaced by tokens (`--on-sky`, `--caution` added; tints via `color-mix`). Every text/background pair checked at WCAG AA.
 
+- **2026-11-29** — New pitch deck built as a Slides artifact in CabinFlow's own look (Night Cabin navy, ticket-stock paper, amber; Lexend / Atkinson / Plex Mono) with real passenger screenshots from the live app. Word-for-word script template at `pitch/script.md` (local).
+
 ## Final presentation features (target ~12/1)
 
 - **2026-11-17** — Scope set: PRD Features 10 (Connections), 11 (Cabin map), 12 (Deplaning) added from multiple passengers on a tight-connection flight. CLAUDE.md focus updated.
